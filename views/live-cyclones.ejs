@@ -1,0 +1,275 @@
+<%- include('partials/header', { title: 'Live Cyclone Telemetry | Cyclone AI' }) %>
+
+<main class="telemetry-dashboard">
+  <!-- Top Command Bar -->
+  <header class="telemetry-header">
+    <div class="header-main">
+      <div class="breadcrumb-row">
+        <a href="/dashboard" class="back-link">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="19" y1="12" x2="5" y2="12"></line>
+            <polyline points="12 19 5 12 12 5"></polyline>
+          </svg>
+          Dashboard
+        </a>
+        <span class="badge live-badge"><span class="pulse-ring"></span>LIVE FEED</span>
+      </div>
+      <h1 class="page-title">Global Cyclone Telemetry & World Map</h1>
+      <p class="page-description">Real-time tropical cyclone tracking, atmospheric metrics, forecast trajectories, and emergency alert telemetry.</p>
+    </div>
+
+    <div class="header-controls">
+      <div class="status-chip" id="feed-status-container">
+        <span class="status-dot-glowing" id="status-indicator"></span>
+        <span id="map-status">Syncing feed...</span>
+      </div>
+
+      <div class="action-buttons">
+        <button id="btn-recenter" class="icon-btn" title="Recenter Map View">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="10"></circle>
+            <line x1="12" y1="8" x2="12" y2="16"></line>
+            <line x1="8" y1="12" x2="16" y2="12"></line>
+          </svg>
+          Recenter
+        </button>
+        <button id="btn-refresh" class="icon-btn primary" title="Refresh Live Data">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M23 4v6h-6"></path>
+            <path d="M1 20v-6h6"></path>
+            <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path>
+          </svg>
+          Refresh Data
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Live Statistics Ticker Grid -->
+  <section class="metrics-grid" aria-label="Global summary metrics">
+    <div class="metric-card">
+      <div class="metric-icon active-icon">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/>
+        </svg>
+      </div>
+      <div class="metric-data">
+        <span class="metric-label">Active Systems</span>
+        <span class="metric-value" id="stat-active">--</span>
+      </div>
+    </div>
+
+    <div class="metric-card">
+      <div class="metric-icon wind-icon">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M9.59 4.59A2 2 0 1 1 11 8H2m10.59 11.41A2 2 0 1 0 14 16H2m15.73-8.27A2.5 2.5 0 1 1 19.5 12H2"/>
+        </svg>
+      </div>
+      <div class="metric-data">
+        <span class="metric-label">Max Sustained Wind</span>
+        <span class="metric-value" id="stat-wind">--</span>
+      </div>
+    </div>
+
+    <div class="metric-card">
+      <div class="metric-icon alert-icon">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
+          <line x1="12" y1="9" x2="12" y2="13"></line>
+          <line x1="12" y1="17" x2="12.01" y2="17"></line>
+        </svg>
+      </div>
+      <div class="metric-data">
+        <span class="metric-label">Peak Alert Category</span>
+        <span class="metric-value highlight" id="stat-category">--</span>
+      </div>
+    </div>
+
+    <div class="metric-card">
+      <div class="metric-icon regions-icon">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="10"></circle>
+          <path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"></path>
+          <path d="M2 12h20"></path>
+        </svg>
+      </div>
+      <div class="metric-data">
+        <span class="metric-label">Regions Under Threat</span>
+        <span class="metric-value" id="stat-regions">--</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- Main View Container: Interactive Map + Sidebar -->
+  <div class="telemetry-workspace">
+    <!-- Map Canvas shell -->
+    <div class="map-shell-container">
+      <div class="map-toolbar">
+        <div class="toolbar-group">
+          <span class="toolbar-label">Map Style:</span>
+          <button class="map-style-btn active" data-style="dark">Dark Canvas</button>
+          <button class="map-style-btn" data-style="satellite">Satellite</button>
+        </div>
+
+        <div class="toolbar-group">
+          <span class="toolbar-label">Units:</span>
+          <div class="unit-toggle-group">
+            <button class="unit-btn active" data-unit="kmh">km/h</button>
+            <button class="unit-btn" data-unit="knots">kts</button>
+            <button class="unit-btn" data-unit="mph">mph</button>
+          </div>
+        </div>
+
+        <div class="toolbar-group layers-group">
+          <label class="checkbox-label">
+            <input type="checkbox" id="toggle-tracks" checked>
+            <span>Show Tracks</span>
+          </label>
+          <label class="checkbox-label">
+            <input type="checkbox" id="toggle-forecast" checked>
+            <span>Forecast Path</span>
+          </label>
+        </div>
+      </div>
+
+      <!-- Leaflet Map Container -->
+      <div id="cyclone-map" class="map-viewport"></div>
+
+      <!-- Map Legend Bar -->
+      <div class="map-legend-bar">
+        <span class="legend-title">Storm Categories:</span>
+        <div class="legend-items">
+          <span class="legend-item"><span class="color-dot cat-td"></span>TD (&lt;63 km/h)</span>
+          <span class="legend-item"><span class="color-dot cat-ts"></span>TS (63-118 km/h)</span>
+          <span class="legend-item"><span class="color-dot cat-c1"></span>Cat 1 (119-153 km/h)</span>
+          <span class="legend-item"><span class="color-dot cat-c2"></span>Cat 2 (154-177 km/h)</span>
+          <span class="legend-item"><span class="color-dot cat-c3"></span>Cat 3 (178-208 km/h)</span>
+          <span class="legend-item"><span class="color-dot cat-c4"></span>Cat 4 (209-251 km/h)</span>
+          <span class="legend-item"><span class="color-dot cat-c5"></span>Cat 5 (&ge;252 km/h)</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Active Storms Sidebar Drawer -->
+    <aside class="storms-sidebar">
+      <div class="sidebar-header">
+        <div class="sidebar-title-row">
+          <h3>Active Telemetry List</h3>
+          <span class="storm-count-pill" id="sidebar-count">0</span>
+        </div>
+        <div class="search-box">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+          <input type="text" id="storm-search-input" placeholder="Search cyclone or region..." />
+        </div>
+        <!-- Basin Filter Tabs -->
+        <div class="basin-filter-bar">
+          <button class="basin-tab active" data-basin="ALL">All Basins</button>
+          <button class="basin-tab" data-basin="North Atlantic">Atlantic</button>
+          <button class="basin-tab" data-basin="Western Pacific">W-Pacific</button>
+          <button class="basin-tab" data-basin="Eastern Pacific">E-Pacific</button>
+          <button class="basin-tab" data-basin="Indian Ocean">Indian Ocean</button>
+        </div>
+      </div>
+
+      <div class="sidebar-scrollable" id="storms-list-container">
+        <!-- Rendered via JS -->
+        <div class="empty-state">Loading active storms...</div>
+      </div>
+    </aside>
+  </div>
+
+  <!-- Detailed Storm Telemetry Modal/Drawer -->
+  <div class="telemetry-modal-overlay" id="telemetry-modal">
+    <div class="telemetry-modal-content">
+      <button class="modal-close-btn" id="modal-close">&times;</button>
+      
+      <div class="modal-header">
+        <div class="modal-title-box">
+          <span class="category-badge-large" id="modal-cat-badge">CAT 2</span>
+          <div>
+            <h2 class="modal-storm-name" id="modal-storm-name">CYCLONE SAUDEL</h2>
+            <p class="modal-storm-sub" id="modal-storm-basin">Western Pacific • Last updated 10 mins ago</p>
+          </div>
+        </div>
+        <div class="modal-alert-pill" id="modal-alert-pill">ORANGE ALERT</div>
+      </div>
+
+      <div class="modal-body-grid">
+        <!-- Telemetry Numbers -->
+        <div class="telemetry-metric-tile">
+          <span class="tile-label">Sustained Wind Speed</span>
+          <span class="tile-val" id="modal-wind-val">165 km/h</span>
+          <span class="tile-sub" id="modal-wind-kts">89 knots</span>
+        </div>
+
+        <div class="telemetry-metric-tile">
+          <span class="tile-label">Central Pressure</span>
+          <span class="tile-val" id="modal-pressure-val">960 hPa</span>
+          <span class="tile-sub">Atmospheric Low</span>
+        </div>
+
+        <div class="telemetry-metric-tile">
+          <span class="tile-label">Movement Vector</span>
+          <span class="tile-val" id="modal-heading-val">335° (NW)</span>
+          <span class="tile-sub" id="modal-speed-val">14 mph</span>
+        </div>
+
+        <div class="telemetry-metric-tile">
+          <span class="tile-label">Eye Coordinates</span>
+          <span class="tile-val" id="modal-coords-val">28.5°N, 123.8°E</span>
+          <button class="copy-coords-btn" id="btn-copy-coords">Copy Coords</button>
+        </div>
+
+        <!-- Affected Regions -->
+        <div class="modal-full-tile">
+          <span class="tile-label">Potentially Affected Territories</span>
+          <div class="country-tags-container" id="modal-countries">
+            <!-- Rendered by JS -->
+          </div>
+        </div>
+
+        <!-- Emergency Advisory & Guidance -->
+        <div class="modal-full-tile advisory-box">
+          <div class="advisory-header">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/>
+            </svg>
+            <span>Safety Advisory & Preparedness</span>
+          </div>
+          <p id="modal-advisory-text">High sea swells, torrential coastal rainfall, and strong storm surges expected. Vessels in the region are advised to alter course to safer waters.</p>
+        </div>
+
+        <!-- Forecast Path Coordinates -->
+        <div class="modal-full-tile">
+          <span class="tile-label">48-Hour Trajectory Projection</span>
+          <table class="forecast-table">
+            <thead>
+              <tr>
+                <th>Timeframe</th>
+                <th>Position (Lat, Lon)</th>
+                <th>Status Projection</th>
+              </tr>
+            </thead>
+            <tbody id="modal-forecast-table">
+              <!-- Rendered by JS -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <a id="modal-bulletin-link" href="#" target="_blank" rel="noopener noreferrer" class="button primary">
+          View GDACS Official Report
+        </a>
+        <button class="button secondary" id="modal-flyto-btn">Center on Map</button>
+      </div>
+    </div>
+  </div>
+</main>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="/js/live-cyclones.js"></script>
+<%- include('partials/footer') %>

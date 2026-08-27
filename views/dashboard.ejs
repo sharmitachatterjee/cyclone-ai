@@ -1,0 +1,20 @@
+<%- include('partials/header', { title: 'Dashboard | Cyclone AI' }) %>
+<main class="dashboard">
+  <div class="dashboard-heading">
+    <div>
+      <h1>Welcome, <%= user.name %>.</h1>
+      <p>Your Cyclone AI workspace is ready.</p>
+    </div>
+    <div class="dashboard-actions">
+      <a class="live-map-link" href="/live-cyclones"><span class="live-map-icon" aria-hidden="true">&#9673;</span>Live cyclone map</a>
+      <div class="system-status"><span class="status-dot"></span>System online</div>
+    </div>
+  </div>
+  <div class="dashboard-grid">
+    <section class="panel"><h2>Start a session</h2><p>Bring a question, draft, or decision into focus.</p></section>
+    <section class="panel"><h2>Recent activity</h2><p>Nothing here yet. Your first session will appear here.</p></section>
+  </div>
+  <p>Signed in as <%= user.email %></p>
+  <a class="button secondary" href="/logout">Log out</a>
+</main>
+<%- include('partials/footer') %>
